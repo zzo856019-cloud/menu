@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>المهندس - بيتزا وفطاير</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+:root {
+    --primary: #C41E3A;
+    --gold: #FFD700;
+    --bg: #0a0a0a;
+    --card-bg: #141414;
+    --text: #ffffff;
+    --text-light: #aaaaaa;
+}
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Tajawal',sans-serif; }
+body { background:var(--bg); color:var(--text); overflow-x:hidden; }
+
+.hero {
+    height:100vh; min-height:600px;
+    background:linear-gradient(rgba(0,0,0,0.7),rgba(0,0,0,0.9));
+    display:flex; flex-direction:column; justify-content:center; align-items:center;
+    text-align:center; position:relative;
+}
+.hero-logo {
+    width:120px; height:120px;
+    background:linear-gradient(135deg,var(--primary),#8B0000);
+    border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-size:60px; margin-bottom:20px; border:4px solid var(--gold);
+    box-shadow:0 10px 40px rgba(196,30,58,0.5); animation:pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+.hero h1 { font-size:48px; font-weight:900; color:var(--gold); text-shadow:2px 2px 10px rgba(0,0,0,0.8); margin-bottom:10px; }
+.hero-subtitle { font-size:24px; color:var(--text); margin-bottom:10px; }
+.hero-desc { font-size:16px; color:var(--text-light); margin-bottom:30px; }
+.hero-badges { display:flex; gap:15px; flex-wrap:wrap; justify-content:center; margin-bottom:30px; }
+.badge { background:rgba(255,255,255,0.1); backdrop-filter:blur(10px); padding:8px 20px; border-radius:25px; font-size:14px; border:1px solid rgba(255,215,0,0.3); }
+.btn { background:linear-gradient(135deg,var(--primary),#8B0000); color:var(--gold); padding:15px 50px; border:none; border-radius:50px; font-size:18px; font-weight:700; cursor:pointer; transition:all 0.3s ease; border:2px solid var(--gold); }
+.btn:hover { transform:translateY(-3px); box-shadow:0 15px 40px rgba(196,30,58,0.5); }
+
+.categories { display:flex; gap:10px; padding:20px; overflow-x:auto; scrollbar-width:none; position:sticky; top:0; background:rgba(10,10,10,0.95); backdrop-filter:blur(10px); z-index:100; border-bottom:1px solid rgba(255,215,0,0.1); }
+.categories::-webkit-scrollbar { display:none; }
+.cat-btn { flex-shrink:0; padding:10px 25px; background:transparent; border:2px solid rgba(255,215,0,0.3); color:var(--gold); border-radius:25px; font-weight:700; cursor:pointer; transition:all 0.3s ease; font-size:14px; }
+.cat-btn.active, .cat-btn:hover { background:var(--primary); border-color:var(--primary); color:var(--gold); }
+
+.menu-section { padding:40px 20px; max-width:800px; margin:0 auto; display:none; }
+.menu-section.active { display:block; animation:fadeIn 0.5s ease; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.section-title { text-align:center; font-size:28px; font-weight:900; color:var(--gold); margin-bottom:30px; display:flex; align-items:center; justify-content:center; gap:10px; }
+
+.menu-item { background:var(--card-bg); border-radius:16px; padding:20px; margin-bottom:15px; border:1px solid rgba(255,215,0,0.1); transition:all 0.3s ease; }
+.menu-item:hover { border-color:rgba(255,215,0,0.3); transform:translateX(-5px); }
+.item-header { display:flex; justify-content:space-between; align-items:start; margin-bottom:10px; flex-wrap:wrap; gap:10px; }
+.item-name { font-size:20px; font-weight:800; color:var(--text); }
+.item-prices { display:flex; gap:10px; flex-wrap:wrap; }
+.price-tag { font-size:16px; font-weight:900; color:var(--gold); background:rgba(255,215,0,0.1); padding:5px 15px; border-radius:20px; }
+.price-tag.small { font-size:13px; padding:4px 10px; }
+.item-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.add-btn { background:var(--primary); color:var(--gold); border:none; padding:8px 20px; border-radius:25px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.3s ease; font-size:13px; }
+.add-btn:hover { transform:scale(1.05); box-shadow:0 5px 20px rgba(196,30,58,0.4); }
+
+.cart-bar { position:fixed; bottom:0; left:0; right:0; background:linear-gradient(135deg,var(--primary),#8B0000); padding:15px 20px; display:flex; justify-content:space-between; align-items:center; z-index:1000; box-shadow:0 -10px 30px rgba(0,0,0,0.5); transform: translateY(100%); transition: transform 0.3s ease; }
+.cart-bar.show { transform: translateY(0); }
+.cart-info { display:flex; align-items:center; gap:12px; }
+.cart-count { width:35px; height:35px; background:var(--gold); color:var(--primary); border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:16px; }
+.cart-total { font-size:20px; font-weight:900; color:var(--gold); }
+.checkout-btn { background:var(--gold); color:var(--primary); border:none; padding:12px 30px; border-radius:25px; font-weight:800; cursor:pointer; display:flex; align-items:center; gap:8px; transition:all 0.3s ease; }
+.checkout-btn:hover { transform:scale(1.05); box-shadow:0 5px 20px rgba(255,215,0,0.4); }
+
+.footer { text-align:center; padding:40px 20px 100px; background:linear-gradient(to top,rgba(196,30,58,0.1),transparent); }
+.footer h3 { color:var(--gold); font-size:24px; margin-bottom:10px; }
+.footer p { color:var(--text-light); font-size:14px; }
+.footer .social { display:flex; gap:15px; justify-content:center; margin-top:15px; }
+.footer .social a { color:var(--gold); font-size:20px; transition:all 0.3s; text-decoration:none; }
+.footer .social a:hover { transform:translateY(-3px); }
+
+.modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,0.8); z-index:2000; display:none; justify-content:center; align-items:center; padding:20px; }
+.modal-overlay.show { display:flex; }
+.modal { background:var(--card-bg); border-radius:20px; padding:30px; max-width:500px; width:100%; max-height:80vh; overflow-y:auto; border:1px solid rgba(255,215,0,0.2); }
+.modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; }
+.modal-title { font-size:24px; color:var(--gold); }
+.modal-close { background:none; border:none; color:var(--text-light); font-size:24px; cursor:pointer; }
+.cart-item { display:flex; justify-content:space-between; align-items:center; padding:15px; background:rgba(255,255,255,0.05); border-radius:12px; margin-bottom:10px; }
+.cart-item-info h4 { color:var(--text); margin-bottom:5px; }
+.cart-item-info p { color:var(--text-light); font-size:14px; }
+.cart-item-actions { display:flex; align-items:center; gap:10px; }
+.qty-btn { width:30px; height:30px; border-radius:50%; border:1px solid var(--gold); background:transparent; color:var(--gold); cursor:pointer; font-weight:700; }
+.qty-display { font-weight:700; color:var(--gold); min-width:20px; text-align:center; }
+.remove-btn { color:#ff6b6b; background:none; border:none; cursor:pointer; font-size:18px; }
+.modal-total { border-top:1px solid rgba(255,215,0,0.2); padding-top:20px; margin-top:20px; text-align:center; }
+.modal-total h3 { color:var(--gold); font-size:28px; margin-bottom:15px; }
+.whatsapp-btn { background:#25D366; color:white; border:none; padding:15px 40px; border-radius:50px; font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:10px; margin:0 auto; transition:all 0.3s; }
+.whatsapp-btn:hover { transform:scale(1.05); box-shadow:0 10px 30px rgba(37,211,102,0.3); }
+
+.scroll-top { position:fixed; bottom:100px; left:20px; width:45px; height:45px; background:var(--primary); color:var(--gold); border:none; border-radius:50%; cursor:pointer; display:none; align-items:center; justify-content:center; font-size:18px; z-index:999; border:2px solid var(--gold); }
+.scroll-top.show { display:flex; }
+
+.phone-bar { background:linear-gradient(135deg, #1e3a8a, #0f172a); padding:15px; text-align:center; margin-bottom:20px; border-radius:12px; }
+.phone-bar h3 { color:var(--gold); font-size:18px; margin-bottom:8px; }
+.phone-bar a { color:white; font-size:20px; font-weight:800; text-decoration:none; margin:0 10px; display:inline-flex; align-items:center; gap:8px; }
+.phone-bar a:hover { color:var(--gold); }
+
+@media (max-width: 600px) {
+    .hero h1 { font-size:32px; }
+    .hero-subtitle { font-size:18px; }
+    .item-header { flex-direction:column; gap:10px; }
+    .item-prices { align-self:flex-start; }
+    .categories { padding:15px 10px; }
+    .add-btn { padding:6px 12px; font-size:11px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Hero Section -->
+<section class="hero" id="home">
+    <div class="hero-logo">🍕</div>
+    <h1>المهندس</h1>
+    <p class="hero-subtitle">بيتزا وفطاير</p>
+    <p class="hero-desc">أطعم بيتزا وفطاير في المنطقة - خبز طازج ومكونات أصلية</p>
+    <div class="hero-badges">
+        <span class="badge">⭐ الأكثر مبيعاً</span>
+        <span class="badge">🔥 طازج يومياً</span>
+        <span class="badge">🛵 توصيل سريع</span>
+    </div>
+    <button class="btn" onclick="scrollToMenu()">اطلب الآن ↓</button>
+</section>
+
+<!-- Phone Numbers -->
+<div class="phone-bar" id="categories">
+    <h3>📞 للطلب والاستفسار</h3>
+    <a href="tel:01091220355">📱 01091220355</a>
+    <span style="color:var(--gold)">|</span>
+    <a href="tel:01151269997">💬 01151269997</a>
+</div>
+
+<!-- Categories -->
+<div class="categories">
+    <button class="cat-btn active" onclick="showCategory('pizza')">🍕 بيتزا إيطالي</button>
+    <button class="cat-btn" onclick="showCategory('fatayer')">🥟 فطاير اسكندراني</button>
+    <button class="cat-btn" onclick="showCategory('sweet')">🍯 فطير حلو</button>
+    <button class="cat-btn" onclick="showCategory('crepe_savory')">🌯 كريب حادق</button>
+    <button class="cat-btn" onclick="showCategory('crepe_sweet')">🍫 كريب حلو</button>
+    <button class="cat-btn" onclick="showCategory('pasta')">🍝 مكرونة</button>
+    <button class="cat-btn" onclick="showCategory('extras')">➕ إضافات</button>
+</div>
+
+<!-- Pizza Section -->
+<section class="menu-section active" id="pizza">
+    <h2 class="section-title">🍕 بيتزا إيطالي</h2>
+    <p style="text-align:center; color:var(--text-light); margin-bottom:20px;">الأسعار: صغير | وسط | كبير</p>
+    
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مارجريتا</span>
+            <div class="item-prices"><span class="price-tag">85</span><span class="price-tag">120</span><span class="price-tag">170</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('مارجريتا صغير', 85)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('مارجريتا وسط', 120)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('مارجريتا كبير', 170)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مشكل جبنة</span>
+            <div class="item-prices"><span class="price-tag">90</span><span class="price-tag">130</span><span class="price-tag">175</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('مشكل جبنة صغير', 90)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('مشكل جبنة وسط', 130)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('مشكل جبنة كبير', 175)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">لحمة مفرومة</span>
+            <div class="item-prices"><span class="price-tag">100</span><span class="price-tag">145</span><span class="price-tag">190</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('لحمة مفرومة صغير', 100)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('لحمة مفرومة وسط', 145)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('لحمة مفرومة كبير', 190)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سجق</span>
+            <div class="item-prices"><span class="price-tag">100</span><span class="price-tag">145</span><span class="price-tag">190</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سجق صغير', 100)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('سجق وسط', 145)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('سجق كبير', 190)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بسترما</span>
+            <div class="item-prices"><span class="price-tag">100</span><span class="price-tag">145</span><span class="price-tag">190</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('بسترما صغير', 100)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('بسترما وسط', 145)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('بسترما كبير', 190)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سويسر</span>
+            <div class="item-prices"><span class="price-tag">100</span><span class="price-tag">145</span><span class="price-tag">190</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سويسر صغير', 100)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('سويسر وسط', 145)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('سويسر كبير', 190)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">تونة</span>
+            <div class="item-prices"><span class="price-tag">100</span><span class="price-tag">145</span><span class="price-tag">190</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('تونة صغير', 100)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('تونة وسط', 145)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('تونة كبير', 190)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مشروم</span>
+            <div class="item-prices"><span class="price-tag">100</span><span class="price-tag">145</span><span class="price-tag">190</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('مشروم صغير', 100)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('مشروم وسط', 145)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('مشروم كبير', 190)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ</span>
+            <div class="item-prices"><span class="price-tag">120</span><span class="price-tag">170</span><span class="price-tag">210</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ صغير', 120)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('فراخ وسط', 170)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('فراخ كبير', 210)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جمبري</span>
+            <div class="item-prices"><span class="price-tag">160</span><span class="price-tag">190</span><span class="price-tag">240</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جمبري صغير', 160)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('جمبري وسط', 190)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('جمبري كبير', 240)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كالزوني</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كالزوني صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('كالزوني وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('كالزوني كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سي فود</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سي فود صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('سي فود وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('سي فود كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">الهامبورجر</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('الهامبورجر صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('الهامبورجر وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('الهامبورجر كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سوبر سوبرزيم</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سوبر سوبرزيم صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('سوبر سوبرزيم وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('سوبر سوبرزيم كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جبنة الروومي</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جبنة الروومي صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('جبنة الروومي وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('جبنة الروومي كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جبنة كيري</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جبنة كيري صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('جبنة كيري وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('جبنة كيري كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ بانيه</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ بانيه صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('فراخ بانيه وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('فراخ بانيه كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ رانش</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ رانش صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('فراخ رانش وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('فراخ رانش كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ بابريكيو</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ بابريكيو صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('فراخ بابريكيو وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('فراخ بابريكيو كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ مشوي</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ مشوي صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('فراخ مشوي وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('فراخ مشوي كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">استربس</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('استربس صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('استربس وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('استربس كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كرسبي جاج</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كرسبي جاج صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('كرسبي جاج وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('كرسبي جاج كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سوبر كرسبي</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سوبر كرسبي صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('سوبر كرسبي وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('سوبر كرسبي كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سوبر كرنش</span>
+            <div class="item-prices"><span class="price-tag">150</span><span class="price-tag">200</span><span class="price-tag">250</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سوبر كرنش صغير', 150)">+ صغير</button>
+            <button class="add-btn" onclick="addToCart('سوبر كرنش وسط', 200)">+ وسط</button>
+            <button class="add-btn" onclick="addToCart('سوبر كرنش كبير', 250)">+ كبير</button>
+        </div>
+    </div>
+</section>
+
+<!-- Fatayer Section -->
+<section class="menu-section" id="fatayer">
+    <h2 class="section-title">🥟 فطاير اسكندراني - شرقي - سلوش</h2>
+    <p style="text-align:center; color:var(--text-light); margin-bottom:20px;">الأسعار: اسكندراني | شرقي | سلوش</p>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جبنة رومي</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جبنة رومي اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('جبنة رومي شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('جبنة رومي سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جبنة موتزاريلا</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جبنة موتزاريلا اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('جبنة موتزاريلا شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('جبنة موتزاريلا سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جبنة كيري</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جبنة كيري اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('جبنة كيري شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('جبنة كيري سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مشكل جبنة</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('مشكل جبنة اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('مشكل جبنة شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('مشكل جبنة سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سجق</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سجق اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('سجق شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('سجق سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">لحمة مفرومة</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('لحمة مفرومة اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('لحمة مفرومة شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('لحمة مفرومة سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سويسيس</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سويسيس اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('سويسيس شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('سويسيس سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">تونة</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('تونة اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('تونة شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('تونة سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('فراخ شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('فراخ سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جمبري</span>
+            <div class="item-prices"><span class="price-tag small">20</span><span class="price-tag small">35</span><span class="price-tag small">45</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('جمبري اسكندراني', 20)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('جمبري شرقي', 35)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('جمبري سلوش', 45)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سي فود</span>
+            <div class="item-prices"><span class="price-tag small">20</span><span class="price-tag small">35</span><span class="price-tag small">45</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سي فود اسكندراني', 20)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('سي فود شرقي', 35)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('سي فود سلوش', 45)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">المهلبية</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('المهلبية اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('المهلبية شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('المهلبية سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سوبر سوبرزيم</span>
+            <div class="item-prices"><span class="price-tag small">20</span><span class="price-tag small">35</span><span class="price-tag small">45</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سوبر سوبرزيم اسكندراني', 20)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('سوبر سوبرزيم شرقي', 35)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('سوبر سوبرزيم سلوش', 45)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كالزوني</span>
+            <div class="item-prices"><span class="price-tag small">20</span><span class="price-tag small">35</span><span class="price-tag small">45</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كالزوني اسكندراني', 20)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('كالزوني شرقي', 35)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('كالزوني سلوش', 45)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بسطرمة</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('بسطرمة اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('بسطرمة شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('بسطرمة سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بسطرمة موز</span>
+            <div class="item-prices"><span class="price-tag small">20</span><span class="price-tag small">35</span><span class="price-tag small">45</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('بسطرمة موز اسكندراني', 20)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('بسطرمة موز شرقي', 35)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('بسطرمة موز سلوش', 45)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ دجاج</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('فراخ دجاج اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('فراخ دجاج شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('فراخ دجاج سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كرانش</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كرانش اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('كرانش شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('كرانش سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">زنجر</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('زنجر اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('زنجر شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('زنجر سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كوردن بلو</span>
+            <div class="item-prices"><span class="price-tag small">15</span><span class="price-tag small">25</span><span class="price-tag small">35</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كوردن بلو اسكندراني', 15)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('كوردن بلو شرقي', 25)">+ شرقي</button>
+            <button class="add-btn" onclick="addToCart('كوردن بلو سلوش', 35)">+ سلوش</button>
+        </div>
+    </div>
+</section>
+
+<!-- Sweet Section -->
+<section class="menu-section" id="sweet">
+    <h2 class="section-title">🍯 فطير حلو</h2>
+    <p style="text-align:center; color:var(--text-light); margin-bottom:20px;">الأسعار: اسكندراني | شرقي</p>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سكر</span>
+            <div class="item-prices"><span class="price-tag">45</span><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('سكر اسكندراني', 45)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('سكر شرقي', 90)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كاستر</span>
+            <div class="item-prices"><span class="price-tag">50</span><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كاستر اسكندراني', 50)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('كاستر شرقي', 90)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">قرفة</span>
+            <div class="item-prices"><span class="price-tag">50</span><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('قرفة اسكندراني', 50)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('قرفة شرقي', 90)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">عسل</span>
+            <div class="item-prices"><span class="price-tag">60</span><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('عسل اسكندراني', 60)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('عسل شرقي', 90)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">قشطة</span>
+            <div class="item-prices"><span class="price-tag">70</span><span class="price-tag">120</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('قشطة اسكندراني', 70)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('قشطة شرقي', 120)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">قشطة وعسل</span>
+            <div class="item-prices"><span class="price-tag">80</span><span class="price-tag">160</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('قشطة وعسل اسكندراني', 80)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('قشطة وعسل شرقي', 160)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">موز</span>
+            <div class="item-prices"><span class="price-tag">75</span><span class="price-tag">120</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('موز اسكندراني', 75)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('موز شرقي', 120)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">شيكولاته</span>
+            <div class="item-prices"><span class="price-tag">80</span><span class="price-tag">160</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('شيكولاته اسكندراني', 80)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('شيكولاته شرقي', 160)">+ شرقي</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">شيكولاته موز</span>
+            <div class="item-prices"><span class="price-tag">90</span><span class="price-tag">175</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('شيكولاته موز اسكندراني', 90)">+ اسكندراني</button>
+            <button class="add-btn" onclick="addToCart('شيكولاته موز شرقي', 175)">+ شرقي</button>
+        </div>
+    </div>
+</section>
+
+<!-- Crepe Savory Section -->
+<section class="menu-section" id="crepe_savory">
+    <h2 class="section-title">🌯 كريب حادق</h2>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">برجر</span>
+            <div class="item-prices"><span class="price-tag">80</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب برجر', 80)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">شيكولاته باللوز</span>
+            <div class="item-prices"><span class="price-tag">50</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب شيكولاته باللوز', 50)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بطاطس</span>
+            <div class="item-prices"><span class="price-tag">80</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب بطاطس', 80)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سجق أو كفتة أو سويسيس</span>
+            <div class="item-prices"><span class="price-tag">80</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب سجق', 80)">+ سجق</button>
+            <button class="add-btn" onclick="addToCart('كريب كفتة', 80)">+ كفتة</button>
+            <button class="add-btn" onclick="addToCart('كريب سويسيس', 80)">+ سويسيس</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">لحمة</span>
+            <div class="item-prices"><span class="price-tag">100</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب لحمة', 100)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بسطرمة</span>
+            <div class="item-prices"><span class="price-tag">100</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب بسطرمة', 100)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جبنة رومي</span>
+            <div class="item-prices"><span class="price-tag">80</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب جبنة رومي', 80)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">موتزاريلا</span>
+            <div class="item-prices"><span class="price-tag">80</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب موتزاريلا', 80)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مشكل جبنة</span>
+            <div class="item-prices"><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب مشكل جبنة', 90)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مكس فراخ</span>
+            <div class="item-prices"><span class="price-tag">110</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب مكس فراخ', 110)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مكس سجق</span>
+            <div class="item-prices"><span class="price-tag">100</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب مكس سجق', 100)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فاهيتا أو شيش</span>
+            <div class="item-prices"><span class="price-tag">100</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب فاهيتا', 100)">+ فاهيتا</button>
+            <button class="add-btn" onclick="addToCart('كريب شيش', 100)">+ شيش</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">جمبري</span>
+            <div class="item-prices"><span class="price-tag">160</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب جمبري', 160)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سي فود</span>
+            <div class="item-prices"><span class="price-tag">160</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب سي فود', 160)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">لحمة مفرومة</span>
+            <div class="item-prices"><span class="price-tag">160</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب لحمة مفرومة', 160)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">فراخ</span>
+            <div class="item-prices"><span class="price-tag">110</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب فراخ', 110)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">مشروم</span>
+            <div class="item-prices"><span class="price-tag">110</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب مشروم', 110)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">استربس</span>
+            <div class="item-prices"><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب استربس', 90)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بانيه ناجتس</span>
+            <div class="item-prices"><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب بانيه ناجتس', 90)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كرسبي</span>
+            <div class="item-prices"><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب كرسبي', 90)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سويسيس</span>
+            <div class="item-prices"><span class="price-tag">85</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب سويسيس', 85)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">بسطرمة</span>
+            <div class="item-prices"><span class="price-tag">90</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب بسطرمة 2', 90)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">سويس تركي</span>
+            <div class="item-prices"><span class="price-tag">75</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب سويس تركي', 75)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">كوردن بلو</span>
+            <div class="item-prices"><span class="price-tag">100</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب كوردن بلو', 100)">+ أضف</button>
+        </div>
+    </div>
+</section>
+
+<!-- Crepe Sweet Section -->
+<section class="menu-section" id="crepe_sweet">
+    <h2 class="section-title">🍫 كريب حلو</h2>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">شيكولاته</span>
+            <div class="item-prices"><span class="price-tag">50</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب شيكولاته حلو', 50)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">شيكولاته باللوز</span>
+            <div class="item-prices"><span class="price-tag">50</span></div>
+        </div>
+        <div class="item-footer">
+            <button class="add-btn" onclick="addToCart('كريب شيكولاته باللوز حلو', 50)">+ أضف</button>
+        </div>
+    </div>
+
+    <div class="menu-item">
+        <div class="item-header">
+            <span class="item-name">قشطة وعسل</span>
+            <div class="item-prices"><span class="price-tag">50</span></div
